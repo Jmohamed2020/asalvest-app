@@ -1,13 +1,12 @@
-import { AdminDashboardView } from "@/views/admin-dashboard";
-import { createClient } from "@/lib/supabase/server";
-import { loadHerd, pickCycle, loadCycles } from "@/lib/data/herd";
+import { requireAdmin } from "@/lib/auth/session";
+import { loadDataset } from "@/lib/server/store";
+import { nairobiToday } from "@/lib/domain/compute";
+import { signOut } from "@/app/login/actions";
+import { LiveAdmin } from "@/ui/live";
+import { runAction, sendAction } from "./actions";
 
-export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ cycle?: string }> }) {
-  const supabase = await createClient();
-  const sp = await searchParams;
-  const cycles = await loadCycles(supabase);
-  if (!cycles.length) return <AdminDashboardView cycles={[]} cycleId="all" rows={[]} kpis={null as never} costs={[]} />;
-  const cycleId = pickCycle(cycles, sp.cycle);
-  const { rows, kpis, costs } = await loadHerd(supabase, cycleId);
-  return <AdminDashboardView cycles={cycles} cycleId={cycleId} rows={rows} kpis={kpis} costs={costs} />;
+export default async function AdminPage() {
+  const { supabase } = await requireAdmin();
+  const ds = await loadDataset(supabase);
+  return <LiveAdmin initial={ds} today={nairobiToday()} runAction={runAction} sendAction={sendAction} signOut={signOut} />;
 }

@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <LoginForm initialError={error === "no-profile" ? "Your login has no ASALvest profile yet. Ask an ASALvest admin to set it up." : undefined} />
         <p className="mt-4 text-center text-sm text-slate-600">
-          Just looking? <a href="/demo/index.html" className="font-medium text-brand underline-offset-2 hover:underline">Try the interactive demo</a> – no login needed.
+          Are you a member? <a href="/member" className="font-medium text-brand underline-offset-2 hover:underline">See your animals here</a> with your phone and ear tag or PIN.
         </p>
       </div>
     </main>

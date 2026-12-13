@@ -10,7 +10,7 @@ export async function signIn(_: unknown, formData: FormData) {
     password: String(formData.get("password") ?? ""),
   });
   if (error) return { error: "Wrong email or password. Please try again." };
-  redirect("/");
+  redirect("/admin");
 }
 
 export async function signOut() {

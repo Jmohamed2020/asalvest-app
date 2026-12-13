@@ -23,7 +23,7 @@ export async function createClient() {
 
 /**
  * Admin-powered client. Only used on the server, only after checking the
- * caller is an ASALvest admin (e.g. creating logins for cooperative staff).
+ * caller is an ASALvest admin (e.g. checking a member login).
  */
 export function createServiceClient() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

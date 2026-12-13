@@ -1,4 +1,4 @@
 @import "../app/globals.css";
 @source "../components";
-@source "../views";
+@source "../ui";
 @source "./";

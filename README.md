@@ -1,143 +1,144 @@
-# ASALvest – Feedlot Cycle Tracker
+# ASALvest – Feedlot Platform
 
-A web app for **ASALvest** (asalvest.co.ke) that replaces the `ASALvest_Cycle_Tracker.xlsx` spreadsheet. It works on phones and laptops and has two separate portals:
+A web app for **ASALvest** (asalvest.co.ke), the livestock fattening programme in Garissa. It works on phones and laptops.
 
-| Portal | Who | What they can do |
+Cooperatives collect intake details on paper and hand them to ASALvest. ASALvest staff enter everything in **one admin portal**. Members can check their own animals in a **read-only member view**.
+
+| Part | Who | What it does |
 |---|---|---|
-| **Cooperative portal** (`/coop`) | Cooperative staff | Register members and animals, see their own animals' status and weights, print member statements. They **cannot** see other cooperatives, ASALvest's cost ledger, budgets or messages. |
-| **Admin portal** (`/admin`) | ASALvest team | Everything: cycle dashboard, cycle assumptions, animal register with biweekly weighing grid, vet/Takaful case files and audit trail, cycle costs, member payouts, bulk SMS/WhatsApp, six reports, and cooperative logins. |
+| **ASALvest Admin Portal** (`/admin`) | ASALvest team (email + password) | The 5 modules below |
+| **Member Read-Only View** (`/member`) | Livestock owners | Log in with **phone + ear tag** or **phone + 4-digit SMS PIN**. They see feeding, weights, vaccines, dipping, Takaful and their estimated or settled payout. They see only their own animals and cannot change anything. |
+
+**The 5 admin modules**
+1. **At-Entry Registration.** One batch per owner: owner details and category (Youth, Women, Livestock Trader, Livestock Keeper), 1–20 animals, one breed and one stay (90 or 120 days) per batch. Each animal row has tag, entry weight, entry price value, Takaful, and an advance (Yes/No, capped at 50% of value). The app works out the value per kg and estimated exit weight, and gives new members an SMS PIN.
+2. **Inside the Feedlot.** This module has four parts:
+   - the editable 10-item cost schedule (KSh 300/day baseline), where every item can be *Shared* or *Individual*
+   - extra expenses
+   - daily feeding, vaccines, dipping, and biweekly weights with Verified ticks
+   - the Live Payout Estimator
+3. **Sale & 70/30 Settlement.** Records the actual sell price and M-Pesa ref. It shows an itemised feedlot cost, profit, profit %, the 70/30 split, net cash payout, and the "What if they had sold at entry?" card.
+4. **Reports.** Print/PDF and CSV for: Consolidated Member Statement, P&L, Cost Analysis, Herd & Takaful, and Cohort & Gender/Youth Impact.
+5. **CRM & Bulk SMS.** Filter members, write a message with `{name} {tag} {weight} {gain} {est_payout} {pin}`, preview, send and log.
 
 Built with Next.js, Supabase (database + logins) and Tailwind CSS.
 
 ---
 
-## Part 0 – See it right now with zero setup (Demo mode)
+## Part 0 – The interactive sandbox (zero setup)
 
-The app has a built-in **interactive demo** with sample Garissa data ("Cycle 1 — Garissa Pilot": 6 animals, costs, vet and Takaful records, 2 completed sales with the 70/30 split, and message history).
+If the Supabase keys are missing, every page opens the **sandbox**. This is the full app running in your browser with Garissa sample data:
+- 3 members (Abdi Hassan, Halima Abdullahi, Mohamed Noor)
+- 6 animals: 4 active, 2 sold
+- weights, feeding, vaccine and dipping records, extra expenses
 
-- **On Vercel without any settings:** import the repository in Vercel and click Deploy without adding environment variables. Because the Supabase keys are missing, every page opens the demo automatically.
-- **On your computer:** `npm install` then `npm run dev`, open http://localhost:3000. If `.env.local` doesn't exist yet you land straight in the demo.
-- **Once Supabase is connected:** the real login page shows a "Try the interactive demo" link, and the demo is always at `/demo/index.html`.
+The header has:
+- **Portal switcher**: ASALvest Admin Portal ↔ Member Read-Only View. The member login page lists the sample phone numbers and PINs.
+- **Load Dummy Data**: replaces everything with the sample. It asks you to confirm first.
+- **Clear All Data (Start Blank)**: wipes everything so you can test from zero. It asks you to confirm first.
 
-On the demo start screen, choose **Enter Cooperative Portal Demo (Garissa Coop A)** or **Enter ASALvest Admin Portal Demo**. A yellow bar at the top lets you switch between Coop A, Coop B and Admin at any time, or **Reset data**. Everything you type is saved only in your own browser, and no SMS or WhatsApp is ever sent from the demo.
+Everything you type is saved only in your own browser. No SMS is ever sent from the sandbox.
 
-The demo uses exactly the same screens and formulas as the real app. Only the place the data is kept is different (your browser instead of Supabase).
+- **On Vercel without settings:** import the repository and click Deploy without environment variables.
+- **On your computer:** `npm install`, then `npm run dev`, then open http://localhost:3000.
+- **Once Supabase is connected:** the sandbox is still at `/demo/index.html`. The Load/Clear buttons exist only in the sandbox and never touch the real database.
 
-## Part 1 – Try it on your computer (about 20 minutes)
+## Part 1 – Run it with a real database (about 20 minutes)
 
-You need: a free [Supabase](https://supabase.com) account and [Node.js](https://nodejs.org) (the "LTS" version) installed on your computer.
+You need a free [Supabase](https://supabase.com) account and [Node.js](https://nodejs.org) (LTS).
 
-1. **Download the code.** On the GitHub page of this repository click the green **Code** button → **Download ZIP**, and unzip it. (Or, if you use Git: `git clone https://github.com/Jmohamed2020/asalvest-app.git`.)
+1. **Download the code.** On GitHub, click **Code** and then **Download ZIP**. Or run `git clone https://github.com/Jmohamed2020/asalvest-app.git`.
 2. **Create the database.**
-   1. In Supabase click **New project**. Pick a name (e.g. `asalvest`), a strong database password, and the region closest to Kenya (the closest is usually *Frankfurt* or *London*; check the list for anything nearer).
-   2. When it is ready, open **SQL Editor → New query**.
-   3. Open the file `supabase/migrations/20261213000000_asalvest_schema.sql` from the code in any text editor, copy **everything**, paste it into the SQL Editor and press **Run**. You should see "Success. No rows returned".
-3. **Connect the app to the database.**
-   1. In the code folder, make a copy of the file `.env.example` and name the copy `.env.local`.
-   2. In Supabase go to **Project Settings → API Keys** (and **Data API** for the URL). Copy:
-      - the **Project URL** into `NEXT_PUBLIC_SUPABASE_URL`
-      - the **Publishable key** (or "anon" key) into `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-      - the **Secret key** (or "service_role" key) into `SUPABASE_SERVICE_ROLE_KEY`
-   3. Save the file. Never share the secret key or put it on GitHub (the `.env.local` file is already excluded).
-4. **Install and load the sample data.** Open a terminal (Mac: *Terminal*, Windows: *PowerShell*) in the code folder and run these, one at a time:
+   - In Supabase, click **New project** and pick the region closest to Kenya.
+   - Open **SQL Editor** and then **New query**.
+   - Paste **everything** from `supabase/migrations/20261213100000_asalvest_v2.sql` and press **Run**.
+3. **Connect the app.**
+   - Copy `.env.example` to `.env.local`.
+   - From Supabase **Project Settings → API Keys / Data API**, fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Publishable key) and `SUPABASE_SERVICE_ROLE_KEY` (Secret key).
+   - Set `MEMBER_SESSION_SECRET` to any long random text.
+   - Never share the secret key.
+4. **Create your admin login and (optionally) sample data:**
    ```
    npm install
-   npm run seed
+   npm run seed -- --sample
    ```
-   This adds Garissa Coop A and B, two cycles, 10 sample animals (tag `G-001` Abdi Hassan, …), costs, vet and Takaful records, sales and payouts, so every screen and report has something to show.
-5. **Start the app:**
-   ```
-   npm run dev
-   ```
-   Open http://localhost:3000 in your browser and log in:
+   This creates `admin@asalvest.co.ke` / `Asalvest2026!`. You can change these with `ADMIN_EMAIL` and `SEED_PASSWORD`. To get only the login with no sample data, use `npm run seed`. To wipe all members and animals and reload the sample, use `npm run seed -- --reset --sample`.
+5. Run `npm run dev` and open http://localhost:3000. Admins sign in at `/login`. Members go to `/member`.
 
-   | Login | Email | Password |
-   |---|---|---|
-   | ASALvest admin | `admin@asalvest.co.ke` | `Asalvest2026!` |
-   | Garissa Coop A staff | `coopa@asalvest.co.ke` | `Asalvest2026!` |
-   | Garissa Coop B staff | `coopb@asalvest.co.ke` | `Asalvest2026!` |
+## Part 2 – Put it online (Vercel)
 
-   To stop the app press `Ctrl + C` in the terminal.
+1. On [vercel.com](https://vercel.com), go to **Add New → Project** and import **asalvest-app**.
+2. Add the same environment variables as in `.env.local` (keep `MESSAGING_MODE=mock` until ready), then click **Deploy**.
+3. Optional custom domain: go to **Settings → Domains** and add `app.asalvest.co.ke`.
+4. Before real use:
+   - Use a fresh Supabase project without `--sample` (or run `--reset` without `--sample`).
+   - Change the admin password in Supabase → **Authentication**.
+   - Turn **off** "Allow new users to sign up" under Authentication → Sign In / Providers → Email.
 
-> **Starting fresh:** `npm run seed -- --reset` deletes ALL data in the app and reloads the samples. Do not run it once you have real data.
-
----
-
-## Part 2 – Put it online (Vercel, free plan is fine)
-
-1. Go to [vercel.com](https://vercel.com), sign in with your GitHub account, click **Add New → Project** and import **asalvest-app**.
-2. Before clicking Deploy, open **Environment Variables** and add the same values you put in `.env.local`:
-   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MESSAGING_MODE` (keep `mock` until you are ready), and any SMS/WhatsApp keys.
-3. Click **Deploy**. After a minute or two you get a web address like `asalvest-app.vercel.app`. Share it with your team.
-4. **Use your own domain (optional):** in Vercel open the project → **Settings → Domains** → add `app.asalvest.co.ke` and follow the instructions to add one DNS record at your domain provider.
-5. **Before real use:**
-   - Change the sample passwords (Admin portal → **Coops & Logins** → *Change password*), or delete the sample logins in Supabase → **Authentication**.
-   - Keep the sample data out of your real records: the simplest way is to create a **second, empty Supabase project** for live use (run the schema file there, but not `npm run seed`), create your own admin login as shown below, and point Vercel at that project.
-   - In Supabase → **Authentication → Sign In / Providers → Email**, turn **off** "Allow new users to sign up", so only people you create can log in.
-
-### Creating your first real admin login (on an empty project)
-1. Supabase → **Authentication → Users → Add user → Create new user**. Enter your email and a password, tick *Auto Confirm User*.
-2. Supabase → **SQL Editor**, run (with your email):
+**More admin logins:**
+1. In Supabase, go to **Authentication → Users → Add user** and tick *Auto Confirm*.
+2. Then run this in the SQL Editor:
    ```sql
    insert into public.profiles (id, email, full_name, role)
-   select id, email, 'Your Name', 'asalvest_admin' from auth.users where email = 'you@asalvest.co.ke';
+   select id, email, 'Their Name', 'asalvest_admin' from auth.users where email = 'them@asalvest.co.ke';
    ```
-3. Log in to the app, then add cooperatives, staff logins and your first cycle from the admin portal.
 
----
+## Part 3 – Real SMS / WhatsApp
 
-## Part 3 – Turning on real SMS and WhatsApp
+Set `MESSAGING_MODE=live` and add your keys (in `.env.local` and in Vercel, then redeploy):
 
-Out of the box the **SMS & WhatsApp** tab is in *Preview mode*: you can build, preview and "send" messages, and they are saved in the Communication History as **Simulated**, but nothing leaves the app.
+- **SMS (Africa's Talking):** set `AFRICASTALKING_USERNAME` and `AFRICASTALKING_API_KEY`. `AFRICASTALKING_SENDER_ID` is optional.
+- **WhatsApp (Meta Cloud):** set `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_NUMBER_ID`. Bulk messages need Meta-approved templates.
+- **WhatsApp (Twilio):** set `WHATSAPP_PROVIDER=twilio` and the three `TWILIO_*` keys.
 
-To send for real, set `MESSAGING_MODE=live` and add keys (in `.env.local` and in Vercel → Settings → Environment Variables, then redeploy):
-
-- **SMS – Africa's Talking:** create an account at africastalking.com, create an app, then set `AFRICASTALKING_USERNAME` (your app's username; `sandbox` for testing) and `AFRICASTALKING_API_KEY`. For a branded sender name like "ASALVEST", apply for a sender ID and set `AFRICASTALKING_SENDER_ID`.
-- **WhatsApp – Meta Cloud API:** in Meta for Developers create a WhatsApp Business app and set `WHATSAPP_TOKEN` (a permanent system-user token) and `WHATSAPP_PHONE_NUMBER_ID`.
-  Note: WhatsApp only allows free-text messages to people who messaged you in the last 24 hours. For bulk updates to everyone you need Meta-approved message templates; register the ASALvest templates in WhatsApp Manager first.
-- **WhatsApp – Twilio (alternative):** set `WHATSAPP_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM` (e.g. `+14155238886`).
-
-Each message shows up in the history as **Sent**, **Failed** (with the reason) or **Simulated**. Phone numbers like `0722 000 000` are converted to `+254722000000` automatically.
+Every message is logged as **Sent**, **Failed** (with the reason) or **Simulated**. Numbers like `0722 000 000` become `+254722000000`.
 
 ---
 
 ## How the numbers are calculated
 
-All formulas live in one file, `lib/calc.ts`, and are checked by automatic tests (`npm test`) against the figures in the spreadsheet (e.g. tag G-001: 363 kg latest, +63 kg, 1.50 kg/day, KSh 100,914 projected; unit economics: KSh 98,750 investment, KSh 22,180 profit).
+All formulas are in `lib/domain/compute.ts` and are checked by `npm test`.
 
 | Figure | Formula |
 |---|---|
-| Entry value | Entry weight × buy price per kg |
-| Latest weight | Last biweekly weight typed in (or the final sale weight once sold); entry weight if none yet |
-| Average daily gain (ADG) | (Latest weight − entry weight) ÷ days elapsed (day of the latest weighing, or days to sale) |
-| Projected sale value | Latest weight × expected sale price per kg (carcass option: × dressing % × (1 − shrinkage %)) |
-| Allocated costs | Total cycle costs ÷ active + sold animals (or by days on feed, if chosen on Cycle Assumptions). Animals that died carry no cost. |
-| Gross profit | Sale price − entry value − allocated costs |
-| Member / ASALvest share | If profit > 0: 70% / 30% (set per cycle). If profit ≤ 0: both 0 |
-| Total payout to member | (Entry value − advance paid at entry) + member profit share |
-| Mortality alert | Red when deaths ÷ animals registered is above 2% |
+| Live weight value per kg | Entry price value ÷ entry weight |
+| Estimated exit weight (at intake) | Entry weight + 0.90 kg × stay days (0.90 is editable in Settings) |
+| Advance | Up to 50% of entry price value (cap editable in Settings) |
+| Individual cost item | KSh/day × days on feed |
+| Shared cost item | The KSh/day is for the **whole herd**, split equally among the animals on feed each day |
+| Extra expense | *Individual*: charged to the chosen animal. *Shared*: split among the animals on feed on that date |
+| Projected exit weight | Latest weight + 0.90 × days left in the stay |
+| Projected cost | Cost so far + today's daily cost × days left |
+| Projected sale | Projected exit weight × exit price (KSh 238/kg, editable) |
+| Profit | Sell price − (entry price value + total feedlot expense) |
+| Profit % | Profit ÷ (entry price value + total feedlot expense) |
+| Member / ASALvest share | If profit > 0: 70% / 30%. If profit ≤ 0: both 0 (ASALvest absorbs the loss) |
+| Net cash payout due | (Entry price value − advance paid) + member 70% |
+| What-if gain | (Advance + net payout) − entry price value, i.e. the member's 70% share. Uplift % = gain ÷ entry value |
 
-When a payout is ticked **Paid**, its figures are frozen so later cost entries cannot change money that has already been sent.
+When a sale is settled, its feedlot cost and itemised breakdown are **frozen**. Changing rates later does not change money already paid. A mistaken sale can be undone in Module 3.
 
-### Where the app differs from the spreadsheet (on purpose)
-1. **ASALvest's share on a loss.** The spreadsheet set ASALvest share = profit − member share, so on a loss ASALvest's share went negative. The app follows the agreed rule: on a loss or break-even both shares are 0 (the member still gets the entry value back).
-2. **Cost per head.** The spreadsheet divided costs by *all* animals registered. The app divides by *active + sold* animals (so the herd that reaches market carries the cost of a death), with an option to split by days on feed.
-3. **Advance at entry.** The spreadsheet only had Y/N (Y = whole entry value already paid, so payout = profit share only). The app also records the advance amount and deducts exactly that. If "Yes" is ticked with no amount, it assumes the full entry value, which matches the spreadsheet.
-4. **ADG.** The spreadsheet used (number of weighings × 14) days; the app uses the day of the latest weighing. These are identical when weights are entered in order, as the spreadsheet instructs. For sold animals the app uses the final sale weight and sale date.
-5. **Projected herd value and profit** on the dashboard count only animals still on feed at their projected value, plus actual sale prices for sold animals and Takaful claims received. The spreadsheet projected every row, including sold and dead animals, at latest weight × expected price.
-6. **Mortality provision %** is used in the Unit Economics planning card, exactly as in the spreadsheet; it is not deducted from member payouts (the spreadsheet didn't either).
+**Note for goats and sheep:** the cost schedule is per head, based on cattle (KSh 300/day). For a batch of goats or sheep, lower the rates, or log their real costs as individual extra expenses.
 
 ---
 
 ## For developers
 
-- `supabase/migrations/…_asalvest_schema.sql` – tables, Row-Level Security, audit-trail triggers, the `member_statement` function, photo storage bucket
-- `lib/calc.ts` – every business formula; `tests/calc.test.ts` – checks against the spreadsheet
-- `lib/messaging.ts` – Africa's Talking / WhatsApp Cloud / Twilio connector with mock mode; `lib/templates.ts` – the 4 templates
-- `app/coop/*` cooperative portal, `app/admin/*` admin portal, `proxy.ts` role-based routing
-- `scripts/seed.ts` – sample data for Supabase
-- `views/` – the screens, shared by the real app (`app/`) and the demo
-- `demo/` – the zero-config demo: browser data store (`demo/store.ts`), sample data (`demo/data.ts`), and a Vite build (`npm run build:demo`) that writes one self-contained file to `public/demo/index.html`. `lib/demo-mode.ts` decides when the app falls back to it.
+- `lib/domain/` holds all business logic. It is pure TypeScript and shared by the live site and the sandbox:
+  - `types.ts`: the data model
+  - `compute.ts`: the formulas
+  - `commands.ts`: every change, as one command with validation
+  - `member-view.ts`: what a member may see
+  - `sample.ts`: Garissa sample data
+- `ui/`: the screens.
+  - `ui/admin/*` has the 5 modules and Settings, and `ui/member/*` has the member view.
+  - `ui/live.tsx` connects the screens to Supabase through server actions (`app/admin/actions.ts`, `app/member/actions.ts`).
+  - `ui/sandbox-app.tsx` connects them to localStorage.
+- `lib/server/store.ts`: loads the data from Supabase and saves only the rows a command changed.
+- `lib/server/member-session.ts`: the signed, httpOnly member login cookie. Wrong PINs are limited to 5 tries per 15 minutes per phone.
+- `supabase/migrations/…_asalvest_v2.sql`:
+  - tables and an audit trail
+  - Row-Level Security: only admins can read or write, and members never touch the database directly
+- `demo/`: the Vite build (`npm run build:demo`). It writes the sandbox as one file to `public/demo/index.html`. `lib/demo-mode.ts` decides when to use it.
 
 Commands: `npm run dev`, `npm run build`, `npm test`, `npm run typecheck`, `npm run seed`.
-Local Supabase (optional, needs Docker): `npx supabase start`, then use the URL/keys it prints.
+Local Supabase (needs Docker): `npx supabase start`, then `npx supabase db reset`.

@@ -7,9 +7,9 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 
 /**
- * Builds the zero-config demo into one self-contained file: public/demo/index.html.
- * It reuses the real app's screens (views/, components/) and formulas (lib/calc.ts);
- * only the data source and page routing are swapped for browser-only versions.
+ * Builds the interactive sandbox into one self-contained file: public/demo/index.html.
+ * It is the same app (ui/, lib/domain/) as the live site, with data kept in the
+ * browser (localStorage) instead of Supabase.
  */
 export default defineConfig({
   root: import.meta.dirname,
@@ -17,8 +17,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), viteSingleFile()],
   resolve: {
     alias: [
-      { find: /^next\/link$/, replacement: path.join(import.meta.dirname, "shims/next-link.tsx") },
-      { find: /^next\/navigation$/, replacement: path.join(import.meta.dirname, "shims/next-navigation.ts") },
       { find: /^@\//, replacement: root + "/" },
     ],
   },

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "ASALvest",
-  description: "ASALvest feedlot cycle tracker: cooperative and admin portals",
+  description: "ASALvest feedlot: admin portal and member read-only view",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1f5c3d" };
 

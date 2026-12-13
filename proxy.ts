@@ -35,24 +35,15 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
   const path = request.nextUrl.pathname;
-  const isProtected = path.startsWith("/admin") || path.startsWith("/coop");
 
-  if (!userId && isProtected) {
+  // The admin portal needs a staff login. The member view has its own phone + tag/PIN login.
+  if (!userId && path.startsWith("/admin")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
-
-  if (path.startsWith("/demo")) return response;
-
-  if (userId && (isProtected || path === "/" || path === "/login")) {
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
-    const home = profile?.role === "asalvest_admin" ? "/admin" : "/coop";
-    if (path === "/" || path === "/login") return redirectKeepingCookies(request, response, home);
-    if (path.startsWith("/admin") && profile?.role !== "asalvest_admin") return redirectKeepingCookies(request, response, "/coop");
-    if (path.startsWith("/coop") && profile?.role === "asalvest_admin") return redirectKeepingCookies(request, response, "/admin");
-  }
+  if (userId && path === "/login") return redirectKeepingCookies(request, response, "/admin");
 
   return response;
 }

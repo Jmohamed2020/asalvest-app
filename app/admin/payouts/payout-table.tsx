@@ -49,9 +49,9 @@ function Row({ r, today }: { r: PayoutRow; today: string }) {
     <tr className={cn("align-top", r.is_paid && "bg-emerald-50/40")}>
       <td className="sticky left-0 bg-white px-3 py-2 font-semibold">{r.tag}<div><StatusBadge status={r.status} /></div></td>
       <td className="whitespace-nowrap px-3 py-2">{r.owner}<div className="text-xs text-slate-500">{r.phone} · {r.coop}</div></td>
-      <td className="px-3 py-2 text-right tabular-nums">{fmtKsh(r.entryValue)}</td>
+      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{fmtKsh(r.entryValue)}</td>
       <td className="whitespace-nowrap px-3 py-2 text-center">{r.paidAtEntry ? <>Y<div className="text-xs text-slate-500">{fmtKsh(r.advance)}</div></> : "N"}</td>
-      <td className="px-3 py-2 text-right tabular-nums">{fmtKsh(r.allocatedCosts)}{r.is_paid && <Lock className="ml-1 inline h-3 w-3 text-slate-400" aria-label="Frozen at payment" />}</td>
+      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{fmtKsh(r.allocatedCosts)}{r.is_paid && <Lock className="ml-1 inline h-3 w-3 text-slate-400" aria-label="Frozen at payment" />}</td>
       <td className="px-1 py-1">
         <input type="date" className={cn(cell, "w-36")} value={v.sale_date} onChange={(e) => setV({ ...v, sale_date: e.target.value })} />
       </td>
@@ -62,10 +62,10 @@ function Row({ r, today }: { r: PayoutRow; today: string }) {
         <input inputMode="decimal" placeholder={String(Math.round(r.projectedSale))} className={cn(cell, "w-28 text-right")} value={v.sale_price}
           onChange={(e) => setV({ ...v, sale_price: e.target.value, sale_date: v.sale_date || (e.target.value ? today : "") })} />
       </td>
-      <td className={cn("px-3 py-2 text-right tabular-nums", w && w.grossProfit < 0 && "text-red-700")}>{w ? fmtKsh(w.grossProfit) : "–"}</td>
-      <td className="px-3 py-2 text-right tabular-nums">{w ? fmtKsh(w.memberShare) : "–"}</td>
-      <td className="px-3 py-2 text-right tabular-nums">{w ? fmtKsh(w.asalvestShare) : "–"}</td>
-      <td className="px-3 py-2 text-right font-semibold tabular-nums">{w ? fmtKsh(w.totalPayout) : "–"}</td>
+      <td className={cn("whitespace-nowrap px-3 py-2 text-right tabular-nums", w && w.grossProfit < 0 && "text-red-700")}>{w ? fmtKsh(w.grossProfit) : "–"}</td>
+      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{w ? fmtKsh(w.memberShare) : "–"}</td>
+      <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums">{w ? fmtKsh(w.asalvestShare) : "–"}</td>
+      <td className="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums">{w ? fmtKsh(w.totalPayout) : "–"}</td>
       <td className="px-1 py-1">
         <input className={cn(cell, "w-28 uppercase")} value={v.mpesa_ref} onChange={(e) => setV({ ...v, mpesa_ref: e.target.value.toUpperCase() })} />
       </td>

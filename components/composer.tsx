@@ -8,7 +8,9 @@ import { Field, Select, Textarea } from "@/components/ui/form";
 import { StatusBadge, Badge } from "@/components/ui/badge";
 import { renderMessage, TEMPLATES, type MergeVars, type TemplateKey } from "@/lib/templates";
 import { cn } from "@/lib/utils";
-import { sendBulk } from "./actions";
+
+export interface BulkInput { animalIds: string[]; template: TemplateKey; channel: "sms" | "whatsapp"; customText: string; cycleId: string }
+export interface BulkResult { ok: boolean; message: string; counts?: { Sent: number; Failed: number; Simulated: number } }
 
 export interface Recipient {
   animalId: string;
@@ -19,7 +21,7 @@ export interface Recipient {
   vars: MergeVars;
 }
 
-export function Composer({ recipients, coops, cycleId, mode }: { recipients: Recipient[]; coops: { id: string; name: string }[]; cycleId: string; mode: "mock" | "live" }) {
+export function Composer({ recipients, coops, cycleId, mode, sendBulk }: { recipients: Recipient[]; coops: { id: string; name: string }[]; cycleId: string; mode: "mock" | "live"; sendBulk: (input: BulkInput) => Promise<BulkResult> }) {
   const [coop, setCoop] = useState("");
   const [status, setStatus] = useState("");
   const [template, setTemplate] = useState<TemplateKey>("progress");

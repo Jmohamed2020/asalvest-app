@@ -5,16 +5,7 @@ import { requireProfile } from "@/lib/auth/session";
 import { loadHerd } from "@/lib/data/herd";
 import { nairobiToday } from "@/lib/calc";
 import type { ActionResult } from "@/components/action-form";
-
-export interface SaleInput {
-  animalId: string;
-  cycleId: string;
-  sale_date: string;
-  final_sale_weight: string;
-  sale_price: string;
-  mpesa_ref: string;
-  is_paid: boolean;
-}
+import type { SaleInput } from "@/lib/sale-input";
 
 const n = (s: string) => {
   const v = parseFloat(s.replace(/,/g, ""));

@@ -43,3 +43,6 @@ next-env.d.ts
 !.env.example
 supabase/.temp/
 supabase/.branches/
+
+# built by "npm run build:demo"
+/public/demo/

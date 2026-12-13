@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
 import { settlementWaterfall } from "@/lib/calc";
 import { cn, fmtKsh } from "@/lib/utils";
-import { savePayout } from "./actions";
+import type { ActionResult } from "@/components/action-form";
+import type { SaleInput } from "@/lib/sale-input";
+
+export type SavePayout = (input: SaleInput) => Promise<ActionResult>;
 
 export interface PayoutRow {
   animalId: string;
@@ -33,7 +36,7 @@ export interface PayoutRow {
 
 const cell = "h-8 rounded border border-slate-200 px-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40";
 
-function Row({ r, today }: { r: PayoutRow; today: string }) {
+function Row({ r, today, savePayout }: { r: PayoutRow; today: string; savePayout: SavePayout }) {
   const init = { sale_date: r.sale_date, final_sale_weight: r.final_sale_weight, sale_price: r.sale_price, mpesa_ref: r.mpesa_ref, is_paid: r.is_paid };
   const [v, setV] = useState(init);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -88,7 +91,7 @@ function Row({ r, today }: { r: PayoutRow; today: string }) {
   );
 }
 
-export function PayoutTable({ rows, today }: { rows: PayoutRow[]; today: string }) {
+export function PayoutTable({ rows, today, savePayout }: { rows: PayoutRow[]; today: string; savePayout: SavePayout }) {
   return (
     <div className="w-full overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full text-sm">
@@ -102,7 +105,7 @@ export function PayoutTable({ rows, today }: { rows: PayoutRow[]; today: string 
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {rows.map((r) => <Row key={r.animalId + r.sale_price + r.is_paid + r.allocatedCosts} r={r} today={today} />)}
+          {rows.map((r) => <Row key={r.animalId + r.sale_price + r.is_paid + r.allocatedCosts} r={r} today={today} savePayout={savePayout} />)}
           {rows.length === 0 && <tr><td colSpan={15} className="py-6 text-center text-slate-500">No active or sold animals in this cycle.</td></tr>}
         </tbody>
       </table>

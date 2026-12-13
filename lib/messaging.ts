@@ -1,4 +1,6 @@
 import "server-only";
+import { normalizeKenyanPhone } from "./phone";
+export { normalizeKenyanPhone } from "./phone";
 
 /**
  * Bulk SMS / WhatsApp connector.
@@ -33,16 +35,6 @@ export function channelConfigured(channel: Channel): boolean {
     return !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_WHATSAPP_FROM);
   }
   return !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID);
-}
-
-/** Turns "0722 000 000" or "722000000" into "+254722000000". */
-export function normalizeKenyanPhone(raw: string): string | null {
-  const digits = raw.replace(/[^\d+]/g, "");
-  let d = digits.startsWith("+") ? digits.slice(1) : digits;
-  if (d.startsWith("0")) d = "254" + d.slice(1);
-  else if (/^[17]\d{8}$/.test(d)) d = "254" + d;
-  if (!/^254[17]\d{8}$/.test(d)) return null;
-  return "+" + d;
 }
 
 async function sendAfricasTalking(to: string, message: string): Promise<SendResult> {

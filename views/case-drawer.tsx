@@ -7,9 +7,12 @@ import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { BREEDS, SEX_CLASSES } from "@/lib/constants";
 import type { HerdRow } from "@/lib/calc";
 import { nairobiToday } from "@/lib/calc";
-import { createClient } from "@/lib/supabase/server";
 import { fmtDate, fmtDateTime, fmtKsh, fmtNum } from "@/lib/utils";
-import { addHealthLog, deleteHealthLog, updateAnimal } from "./actions";
+import type { FormAction, PlainAction } from "./types";
+
+export interface HealthLog { id: string; log_type: string; event_date: string; description: string | null; vet_name: string | null; cost: number; incident_cause: string | null; claim_payout: number }
+export interface AuditLog { id: number | string; created_at: string; changed_by_name: string | null; table_name: string; action: string; changes: Record<string, unknown> | null }
+export interface DrawerActions { updateAnimal: FormAction; addHealthLog: FormAction; deleteHealthLog: PlainAction }
 
 const LOG_TYPES = ["Vaccination", "Deworming", "Treatment", "Illness", "Vet Check", "Incident", "Mortality", "Takaful Claim"];
 const FIELD_LABELS: Record<string, string> = {
@@ -37,13 +40,8 @@ function describeChange(table: string, action: string, changes: Record<string, u
   return `${what} ${action === "INSERT" ? "created" : "deleted"}`;
 }
 
-export async function CaseDrawer({ row, closeHref }: { row: HerdRow; closeHref: string }) {
-  const supabase = await createClient();
-  const [{ data: logs }, { data: audit }] = await Promise.all([
-    supabase.from("health_insurance_logs").select("*").eq("animal_id", row.id).order("event_date", { ascending: false }),
-    supabase.from("audit_logs").select("*").eq("animal_id", row.id).order("created_at", { ascending: false }).limit(50),
-  ]);
-
+export function CaseDrawer({ row, closeHref, logs, audit, actions }: { row: HerdRow; closeHref: string; logs: HealthLog[]; audit: AuditLog[]; actions: DrawerActions }) {
+  const { updateAnimal, addHealthLog, deleteHealthLog } = actions;
   return (
     <div className="no-print fixed inset-0 z-40 flex justify-end bg-slate-900/30">
       <Link href={closeHref} scroll={false} className="flex-1" aria-label="Close" />
@@ -114,7 +112,7 @@ export async function CaseDrawer({ row, closeHref }: { row: HerdRow; closeHref: 
               <p className="text-xs text-slate-500">A “Mortality” record marks the animal as Died. A “Takaful Claim” with a payout marks the policy Settled.</p>
             </ActionForm>
             <ul className="mt-4 divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm">
-              {(logs ?? []).map((h) => (
+              {logs.map((h) => (
                 <li key={h.id} className="flex items-start justify-between gap-2 p-3">
                   <div>
                     <div className="font-medium">{h.log_type} · {fmtDate(h.event_date)}</div>
@@ -129,20 +127,20 @@ export async function CaseDrawer({ row, closeHref }: { row: HerdRow; closeHref: 
                   </form>
                 </li>
               ))}
-              {!logs?.length && <li className="p-3 text-slate-500">No records yet.</li>}
+              {!logs.length && <li className="p-3 text-slate-500">No records yet.</li>}
             </ul>
           </section>
 
           <section>
             <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-brand">Audit trail</h3>
             <ul className="space-y-2 text-xs">
-              {(audit ?? []).map((a) => (
+              {audit.map((a) => (
                 <li key={a.id} className="rounded-md bg-slate-50 p-2">
                   <div className="text-slate-500">{fmtDateTime(a.created_at)} · <b className="text-slate-700">{a.changed_by_name}</b></div>
                   <div>{describeChange(a.table_name, a.action, a.changes)}</div>
                 </li>
               ))}
-              {!audit?.length && <li className="text-slate-500">No changes recorded.</li>}
+              {!audit.length && <li className="text-slate-500">No changes recorded.</li>}
             </ul>
           </section>
         </div>

@@ -8,7 +8,9 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WEIGH_DAYS } from "@/lib/calc";
 import { cn, fmtKsh, fmtNum } from "@/lib/utils";
-import { saveWeights } from "./actions";
+import type { ActionResult } from "@/components/action-form";
+
+export type SaveWeights = (animalId: string, entryDate: string, values: Record<number, string>) => Promise<ActionResult>;
 
 export interface GridRow {
   id: string;
@@ -28,7 +30,7 @@ export interface GridRow {
   projectedSale: number;
 }
 
-function GridRowView({ r, showCycle }: { r: GridRow; showCycle: boolean }) {
+function GridRowView({ r, showCycle, saveWeights }: { r: GridRow; showCycle: boolean; saveWeights: SaveWeights }) {
   const initial = Object.fromEntries(WEIGH_DAYS.map((d) => [d, r.weights[d] != null ? String(r.weights[d]) : ""]));
   const [vals, setVals] = useState<Record<number, string>>(initial);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -96,7 +98,7 @@ function GridRowView({ r, showCycle }: { r: GridRow; showCycle: boolean }) {
   );
 }
 
-export function WeighingGrid({ rows, showCycle }: { rows: GridRow[]; showCycle: boolean }) {
+export function WeighingGrid({ rows, showCycle, saveWeights }: { rows: GridRow[]; showCycle: boolean; saveWeights: SaveWeights }) {
   return (
     <div className="w-full overflow-x-auto rounded-lg border border-slate-200 bg-white">
       <table className="w-full text-sm">
@@ -115,7 +117,7 @@ export function WeighingGrid({ rows, showCycle }: { rows: GridRow[]; showCycle: 
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {rows.map((r) => <GridRowView key={r.id + JSON.stringify(r.weights)} r={r} showCycle={showCycle} />)}
+          {rows.map((r) => <GridRowView key={r.id + JSON.stringify(r.weights)} r={r} showCycle={showCycle} saveWeights={saveWeights} />)}
           {rows.length === 0 && (
             <tr><td colSpan={15} className="py-6 text-center text-slate-500">No animals match these filters.</td></tr>
           )}

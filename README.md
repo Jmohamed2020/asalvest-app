@@ -11,6 +11,18 @@ Built with Next.js, Supabase (database + logins) and Tailwind CSS.
 
 ---
 
+## Part 0 – See it right now with zero setup (Demo mode)
+
+The app has a built-in **interactive demo** with sample Garissa data ("Cycle 1 — Garissa Pilot": 6 animals, costs, vet and Takaful records, 2 completed sales with the 70/30 split, and message history).
+
+- **On Vercel without any settings:** import the repository in Vercel and click Deploy without adding environment variables. Because the Supabase keys are missing, every page opens the demo automatically.
+- **On your computer:** `npm install` then `npm run dev`, open http://localhost:3000. If `.env.local` doesn't exist yet you land straight in the demo.
+- **Once Supabase is connected:** the real login page shows a "Try the interactive demo" link, and the demo is always at `/demo/index.html`.
+
+On the demo start screen, choose **Enter Cooperative Portal Demo (Garissa Coop A)** or **Enter ASALvest Admin Portal Demo**. A yellow bar at the top lets you switch between Coop A, Coop B and Admin at any time, or **Reset data**. Everything you type is saved only in your own browser, and no SMS or WhatsApp is ever sent from the demo.
+
+The demo uses exactly the same screens and formulas as the real app. Only the place the data is kept is different (your browser instead of Supabase).
+
 ## Part 1 – Try it on your computer (about 20 minutes)
 
 You need: a free [Supabase](https://supabase.com) account and [Node.js](https://nodejs.org) (the "LTS" version) installed on your computer.
@@ -123,7 +135,9 @@ When a payout is ticked **Paid**, its figures are frozen so later cost entries c
 - `lib/calc.ts` – every business formula; `tests/calc.test.ts` – checks against the spreadsheet
 - `lib/messaging.ts` – Africa's Talking / WhatsApp Cloud / Twilio connector with mock mode; `lib/templates.ts` – the 4 templates
 - `app/coop/*` cooperative portal, `app/admin/*` admin portal, `proxy.ts` role-based routing
-- `scripts/seed.ts` – sample data
+- `scripts/seed.ts` – sample data for Supabase
+- `views/` – the screens, shared by the real app (`app/`) and the demo
+- `demo/` – the zero-config demo: browser data store (`demo/store.ts`), sample data (`demo/data.ts`), and a Vite build (`npm run build:demo`) that writes one self-contained file to `public/demo/index.html`. `lib/demo-mode.ts` decides when the app falls back to it.
 
 Commands: `npm run dev`, `npm run build`, `npm test`, `npm run typecheck`, `npm run seed`.
 Local Supabase (optional, needs Docker): `npx supabase start`, then use the URL/keys it prints.

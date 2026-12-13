@@ -1,27 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { buildHerd, herdKpis, nairobiToday, type CycleSettings, type RawAnimal, type CostRow, type PayoutRecord, type WeightEntry } from "@/lib/calc";
 import { fetchAll } from "./fetch-all";
-
-export type CycleRow = CycleSettings & { status: string; is_current: boolean; planned_head_count: number; entry_price_per_kg: number; created_at: string };
+import type { CycleRow, CostLedgerRow } from "./types";
+export type { CycleRow, CostLedgerRow } from "./types";
+export { pickCycle } from "./types";
 
 export async function loadCycles(supabase: SupabaseClient): Promise<CycleRow[]> {
   const { data, error } = await supabase.from("cycles").select("*").order("start_date", { ascending: true, nullsFirst: false });
   if (error) throw new Error(error.message);
   return (data ?? []) as CycleRow[];
-}
-
-/** Picks the cycle from the URL (?cycle=), else the current cycle, else the newest. */
-export function pickCycle(cycles: CycleRow[], requested?: string): string {
-  if (requested === "all") return "all";
-  if (requested && cycles.some((c) => c.id === requested)) return requested;
-  return cycles.find((c) => c.is_current)?.id ?? cycles[cycles.length - 1]?.id ?? "all";
-}
-
-export interface CostLedgerRow extends CostRow {
-  id: string;
-  description: string;
-  paid_by_ref: string | null;
-  notes: string | null;
 }
 
 /** Loads every animal, weighing, payout and cost for one cycle (or all) and runs the formulas. */

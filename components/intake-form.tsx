@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
-import { registerAnimal } from "@/lib/actions/intake";
+import type { ActionResult } from "@/components/action-form";
 import { fmtKsh } from "@/lib/utils";
 
 import { BREEDS, SEX_CLASSES } from "@/lib/constants";
@@ -11,8 +11,9 @@ import { BREEDS, SEX_CLASSES } from "@/lib/constants";
 interface MemberOpt { id: string; full_name: string; phone: string; cooperative_id: string; national_id: string | null }
 
 export function IntakeForm({
-  members, coopName, cooperatives, cycles, defaultPrice, today,
+  members, coopName, cooperatives, cycles, defaultPrice, today, registerAnimal,
 }: {
+  registerAnimal: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
   members: MemberOpt[];
   coopName?: string;
   cooperatives?: { id: string; name: string }[];

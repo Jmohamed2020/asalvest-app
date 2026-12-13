@@ -1,8 +1,7 @@
-import { PageHeader } from "@/components/shell/portal-shell";
-import { Card, CardContent } from "@/components/ui/card";
-import { IntakeForm } from "@/components/intake-form";
+import { AdminIntakeView } from "@/views/intake";
 import { createClient } from "@/lib/supabase/server";
 import { loadCooperatives, loadCycles } from "@/lib/data/herd";
+import { registerAnimal } from "@/lib/actions/intake";
 import { nairobiToday } from "@/lib/calc";
 
 export default async function AdminIntakePage() {
@@ -12,15 +11,5 @@ export default async function AdminIntakePage() {
     loadCycles(supabase),
     supabase.from("members").select("id, full_name, phone, cooperative_id, national_id").order("full_name"),
   ]);
-  const current = cycles.find((c) => c.is_current) ?? cycles[cycles.length - 1];
-  return (
-    <>
-      <PageHeader title="Register an animal" description="Register a member's animal into any cooperative and cycle." />
-      <Card>
-        <CardContent className="pt-5">
-          <IntakeForm members={members ?? []} cooperatives={coops} cycles={cycles} defaultPrice={Number(current?.entry_price_per_kg ?? 200)} today={nairobiToday()} />
-        </CardContent>
-      </Card>
-    </>
-  );
+  return <AdminIntakeView members={members ?? []} coops={coops} cycles={cycles} today={nairobiToday()} registerAnimal={registerAnimal} />;
 }

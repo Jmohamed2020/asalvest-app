@@ -1,5 +1,4 @@
 import { LogOut } from "lucide-react";
-import { signOut } from "@/app/login/actions";
 import { NavTabs, type NavItem } from "./nav-tabs";
 
 export function PortalShell({
@@ -7,7 +6,11 @@ export function PortalShell({
   userLabel,
   nav,
   children,
+  signOut,
+  banner,
 }: {
+  signOut: (fd: FormData) => void | Promise<void>;
+  banner?: React.ReactNode;
   portalName: string;
   userLabel: string;
   nav: NavItem[];
@@ -15,6 +18,7 @@ export function PortalShell({
 }) {
   return (
     <div className="min-h-screen">
+      {banner}
       <header className="no-print sticky top-0 z-30 border-b border-brand-dark bg-brand text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">

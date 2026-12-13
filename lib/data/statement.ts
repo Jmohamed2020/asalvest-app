@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { advancePaid, animalPerformance, settlementWaterfall, num, type CycleSettings, type PayoutRecord, type RawAnimal } from "@/lib/calc";
 
 export interface StatementData {
@@ -12,12 +11,8 @@ export interface StatementData {
   allocation: { method: string; share_of_cycle_costs: number; allocated_total: number; by_category: { category: string; amount: number }[] };
 }
 
-/** Loads one animal's statement through the secure database function and runs the formulas. */
-export async function loadStatement(supabase: SupabaseClient, tag: string) {
-  const { data, error } = await supabase.rpc("member_statement", { p_tag: tag });
-  if (error || !data) return null;
-  const s = data as StatementData;
-
+/** Runs the formulas over the raw statement data (shared by the real app and demo mode). */
+export function buildStatement(s: StatementData, photoUrl: string | null) {
   const perf = animalPerformance(s.animal, s.weights, s.cycle, s.animal.status === "Sold" ? s.payout : null);
   const advance = advancePaid(s.animal);
   const frozen = s.payout?.is_paid && s.payout.allocated_costs_snapshot != null;
@@ -37,12 +32,6 @@ export async function loadStatement(supabase: SupabaseClient, tag: string) {
           asalvestSharePct: num(s.cycle.asalvest_share_pct),
         })
       : null;
-
-  let photoUrl: string | null = null;
-  if (s.animal.photo_path) {
-    const { data: signed } = await supabase.storage.from("animal-photos").createSignedUrl(s.animal.photo_path, 3600);
-    photoUrl = signed?.signedUrl ?? null;
-  }
   return { ...s, perf, advance, allocatedCosts, costLines, waterfall, photoUrl };
 }
-export type LoadedStatement = NonNullable<Awaited<ReturnType<typeof loadStatement>>>;
+export type LoadedStatement = ReturnType<typeof buildStatement>;

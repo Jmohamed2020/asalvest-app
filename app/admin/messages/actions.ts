@@ -3,22 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth/session";
 import { loadHerd } from "@/lib/data/herd";
-import { sendMessage, type Channel } from "@/lib/messaging";
-import { renderMessage, type TemplateKey, TEMPLATES } from "@/lib/templates";
-import { mergeVarsFor } from "./merge";
-
-export interface BulkResult {
-  ok: boolean;
-  message: string;
-  counts?: { Sent: number; Failed: number; Simulated: number };
-}
+import { sendMessage } from "@/lib/messaging";
+import { renderMessage, TEMPLATES } from "@/lib/templates";
+import { mergeVarsFor } from "@/lib/merge-vars";
+import type { BulkInput, BulkResult } from "@/components/composer";
 
 /**
  * Sends the chosen template to the selected animals' owners. Messages are
  * rebuilt here from the database (not taken from the browser) and every
  * attempt is written to the Communication History.
  */
-export async function sendBulk(input: { animalIds: string[]; template: TemplateKey; channel: Channel; customText: string; cycleId: string }): Promise<BulkResult> {
+export async function sendBulk(input: BulkInput): Promise<BulkResult> {
   const { supabase, profile } = await requireProfile("asalvest_admin");
   if (!input.animalIds.length) return { ok: false, message: "Select at least one member." };
   if (!(input.template in TEMPLATES)) return { ok: false, message: "Unknown template." };

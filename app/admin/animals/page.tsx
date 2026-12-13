@@ -17,7 +17,13 @@ export default async function AnimalsPage({ searchParams }: { searchParams: Prom
   const supabase = await createClient();
   const sp = await searchParams;
   const cycles = await loadCycles(supabase);
-  const cycleId = pickCycle(cycles, sp.cycle);
+  let requested = sp.cycle;
+  if (sp.tag && !requested) {
+    // Opening a tag directly: show the cycle that animal belongs to.
+    const { data } = await supabase.from("animals").select("cycle_id").eq("tag_id", sp.tag).maybeSingle();
+    requested = data?.cycle_id;
+  }
+  const cycleId = pickCycle(cycles, requested);
   const [{ rows }, coops] = await Promise.all([loadHerd(supabase, cycleId), loadCooperatives(supabase)]);
 
   const q = (sp.q ?? "").toLowerCase().trim();
@@ -30,6 +36,7 @@ export default async function AnimalsPage({ searchParams }: { searchParams: Prom
   );
   const selected = sp.tag ? rows.find((r) => r.tag_id === sp.tag) : undefined;
   const close = new URLSearchParams(Object.entries(sp).filter(([k, v]) => k !== "tag" && v) as [string, string][]);
+  close.set("cycle", cycleId);
 
   return (
     <>

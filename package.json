@@ -30,6 +30,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",
+    "playwright-core": "^1.66.0",
     "supabase": "^3.6.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
